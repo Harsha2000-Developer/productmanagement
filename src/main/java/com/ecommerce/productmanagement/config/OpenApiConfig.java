@@ -27,7 +27,7 @@ public class OpenApiConfig {
         String version = build.getIfAvailable() == null ? "dev" : build.getIfAvailable().getVersion();
         return new OpenAPI()
                 .info(new Info().title("Product catalog API").version(version)
-                        .description("Customer profiles for the ecommerce platform."))
+                        .description("Product catalog for the ecommerce platform."))
                 .components(new Components().addSecuritySchemes(BEARER, new SecurityScheme()
                         .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
