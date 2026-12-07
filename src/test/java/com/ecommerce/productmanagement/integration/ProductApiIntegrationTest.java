@@ -10,9 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ecommerce.productmanagement.events.OutboxRepository;
-import com.ecommerce.productmanagement.events.ProductEvents;
-import com.ecommerce.productmanagement.events.Topics;
+import com.ecommerce.productmanagement.event.KafkaTopics;
+import com.ecommerce.productmanagement.event.outgoing.ProductEvents;
+import com.ecommerce.productmanagement.repository.OutboxRepository;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +52,7 @@ class ProductApiIntegrationTest {
     @Autowired
     private MockMvc mvc;
     @Autowired
-    private OutboxRepository outbox;
+    private OutboxRepository outboxRepository;
     @Autowired
     private KafkaAdmin kafkaAdmin;
     @Autowired
@@ -88,7 +88,7 @@ class ProductApiIntegrationTest {
         mvc.perform(get("/api/v1/products/" + id).with(customer())).andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/products/" + id).with(admin())).andExpect(status().isOk());
 
-        await().atMost(Duration.ofSeconds(20)).until(() -> outbox.countByPublishedAtIsNull() == 0);
+        await().atMost(Duration.ofSeconds(20)).until(() -> outboxRepository.countByPublishedAtIsNull() == 0);
         List<JsonNode> events = readEvents(id, 2);
         assertThat(events).extracting(event -> event.get("type").asString())
                 .containsExactly(ProductEvents.CREATED, ProductEvents.UPDATED);
@@ -106,7 +106,7 @@ class ProductApiIntegrationTest {
         List<JsonNode> found = new ArrayList<>();
         try (KafkaConsumer<String, String> consumer =
                      new KafkaConsumer<>(config, new StringDeserializer(), new StringDeserializer())) {
-            consumer.subscribe(List.of(Topics.PRODUCTS));
+            consumer.subscribe(List.of(KafkaTopics.PRODUCTS));
             await().atMost(Duration.ofSeconds(20)).until(() -> {
                 consumer.poll(Duration.ofMillis(500)).forEach(record -> {
                     if (key.equals(record.key())) {

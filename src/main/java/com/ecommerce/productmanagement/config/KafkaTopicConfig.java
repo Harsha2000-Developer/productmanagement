@@ -1,6 +1,6 @@
 package com.ecommerce.productmanagement.config;
 
-import com.ecommerce.productmanagement.events.Topics;
+import com.ecommerce.productmanagement.event.KafkaTopics;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.context.annotation.Bean;
@@ -25,7 +25,7 @@ public class KafkaTopicConfig {
      */
     @Bean
     NewTopic productsTopic(AppProperties properties) {
-        return TopicBuilder.name(Topics.PRODUCTS)
+        return TopicBuilder.name(KafkaTopics.PRODUCTS)
                 .partitions(properties.kafka().partitions())
                 .replicas(properties.kafka().replicationFactor())
                 .build();
